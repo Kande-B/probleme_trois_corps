@@ -1,0 +1,2063 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Le Problème des Trois Corps — L'Énigme du Cosmos</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600&family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=IBM+Plex+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --void: #020308;
+  --deep: #040810;
+  --cosmos: #06101a;
+  --surface: #0a1628;
+  --card: #0d1e35;
+  --border: rgba(0,180,255,0.08);
+  --border-warm: rgba(255,140,50,0.12);
+
+  --star: #e8f4ff;
+  --nebula: #00c8ff;
+  --nebula-dim: rgba(0,200,255,0.15);
+  --solar: #ff9500;
+  --solar-dim: rgba(255,149,0,0.2);
+  --nova: #ff4466;
+  --nova-dim: rgba(255,68,102,0.15);
+  --aurora: #00ffaa;
+  --aurora-dim: rgba(0,255,170,0.1);
+  --gold: #ffc944;
+  --gold-dim: rgba(255,201,68,0.1);
+
+  --text: #d4e8f5;
+  --muted: rgba(180,210,240,0.55);
+  --dim: rgba(120,160,200,0.35);
+
+  --ff-display: 'Cormorant Garamond', 'Palatino Linotype', serif;
+  --ff-body: 'Crimson Pro', Georgia, serif;
+  --ff-mono: 'IBM Plex Mono', monospace;
+}
+
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--void);
+  color: var(--text);
+  font-family: var(--ff-body);
+  font-size: 19px;
+  line-height: 1.8;
+  overflow-x: hidden;
+  cursor: crosshair;
+}
+
+/* ═══ SCROLLBAR ═══ */
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--void); }
+::-webkit-scrollbar-thumb { background: linear-gradient(var(--nebula), var(--solar)); border-radius: 2px; }
+
+/* ═══ STAR FIELD ═══ */
+#starfield {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none;
+}
+
+/* ═══ NAV ═══ */
+nav {
+  position: fixed; top:0; left:0; right:0; z-index: 1000;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 1.25rem 4rem;
+  border-bottom: 1px solid var(--border);
+  background: rgba(2,3,8,0.7);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px);
+}
+.nav-brand {
+  font-family: var(--ff-display);
+  font-size: 0.9rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--nebula);
+  font-weight: 300;
+}
+.nav-links { display: flex; gap: 2.5rem; }
+.nav-links a {
+  font-family: var(--ff-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-decoration: none;
+  transition: color 0.3s;
+  position: relative;
+}
+.nav-links a::after {
+  content:''; position:absolute; bottom:-4px; left:0; width:0; height:1px;
+  background: var(--nebula); transition: width 0.3s;
+}
+.nav-links a:hover { color: var(--nebula); }
+.nav-links a:hover::after { width: 100%; }
+
+/* ═══ HERO ═══ */
+.hero {
+  position: relative; z-index: 1;
+  min-height: 100vh;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center;
+  padding: 8rem 2rem 4rem;
+  overflow: hidden;
+}
+#hero-canvas {
+  position: absolute; inset: 0; width:100%; height:100%;
+  z-index: 0; pointer-events: none;
+}
+.hero-content { position: relative; z-index: 2; }
+
+.hero-epigraph {
+  font-family: var(--ff-display);
+  font-size: 1rem;
+  font-style: italic;
+  color: var(--muted);
+  letter-spacing: 0.1em;
+  margin-bottom: 3rem;
+  opacity: 0;
+  animation: fadeDown 1s 0.5s ease forwards;
+}
+.hero-title {
+  font-family: var(--ff-display);
+  font-size: clamp(3.5rem, 9vw, 9rem);
+  font-weight: 300;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  color: var(--star);
+  margin-bottom: 0.5rem;
+  opacity: 0;
+  animation: heroReveal 1.5s 0.8s cubic-bezier(0.16,1,0.3,1) forwards;
+}
+.hero-title em {
+  font-style: italic;
+  background: linear-gradient(135deg, var(--nebula) 0%, var(--aurora) 50%, var(--gold) 100%);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.hero-subtitle {
+  font-family: var(--ff-display);
+  font-size: clamp(1.2rem, 3vw, 2.2rem);
+  font-weight: 300;
+  font-style: italic;
+  color: var(--solar);
+  margin-bottom: 2.5rem;
+  opacity: 0;
+  animation: fadeDown 1s 1.4s ease forwards;
+  letter-spacing: 0.05em;
+}
+.hero-desc {
+  max-width: 680px; margin: 0 auto 3.5rem;
+  color: var(--muted); font-size: 1.1rem;
+  line-height: 1.9; font-weight: 300;
+  opacity: 0; animation: fadeDown 1s 1.7s ease forwards;
+}
+.hero-scroll {
+  position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+  opacity: 0; animation: fadeDown 1s 2.5s ease forwards;
+}
+.hero-scroll span {
+  font-family: var(--ff-mono); font-size: 0.65rem;
+  letter-spacing: 0.3em; text-transform: uppercase; color: var(--dim);
+}
+.scroll-line {
+  width: 1px; height: 50px;
+  background: linear-gradient(var(--nebula), transparent);
+  animation: scrollPulse 2s ease-in-out infinite;
+}
+
+/* ═══ SECTION WRAPPER ═══ */
+.section-wrap {
+  position: relative; z-index: 1;
+  max-width: 1140px; margin: 0 auto;
+  padding: 7rem 2rem;
+}
+.section-wrap.wide { max-width: 1400px; }
+.section-wrap.narrow { max-width: 860px; }
+
+.full-bleed {
+  position: relative; z-index: 1;
+  width: 100%; padding: 7rem 0;
+}
+
+.section-tag {
+  font-family: var(--ff-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--nebula);
+  margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 1rem;
+}
+.section-tag::before {
+  content:''; display:block; width: 30px; height: 1px;
+  background: var(--nebula);
+}
+
+h2.title {
+  font-family: var(--ff-display);
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  font-weight: 300;
+  line-height: 1.05;
+  color: var(--star);
+  margin-bottom: 2rem;
+  letter-spacing: -0.01em;
+}
+h2.title em { font-style: italic; color: var(--solar); }
+
+h3.subtitle {
+  font-family: var(--ff-display);
+  font-size: 1.8rem;
+  font-weight: 400;
+  font-style: italic;
+  color: var(--nebula);
+  margin: 2.5rem 0 1rem;
+}
+
+.lead {
+  font-size: 1.25rem;
+  font-weight: 300;
+  color: var(--muted);
+  line-height: 1.85;
+  margin-bottom: 2rem;
+  font-style: italic;
+}
+p.body-text {
+  color: rgba(200,225,245,0.7);
+  font-size: 1rem;
+  line-height: 1.9;
+  margin-bottom: 1.4rem;
+  font-weight: 300;
+}
+
+/* ═══ DIVIDER ═══ */
+.cosmic-divider {
+  width: 100%; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--nebula), var(--solar), transparent);
+  opacity: 0.2;
+  margin: 0;
+}
+
+/* ═══ QUOTE BLOCKS ═══ */
+.quote {
+  border-left: 2px solid var(--solar);
+  padding: 1.5rem 2.5rem;
+  margin: 3rem 0;
+  position: relative;
+}
+.quote::before {
+  content: '"';
+  position: absolute; top: -0.5rem; left: 1rem;
+  font-family: var(--ff-display);
+  font-size: 6rem;
+  color: var(--solar);
+  opacity: 0.15;
+  line-height: 1;
+}
+.quote p {
+  font-family: var(--ff-display);
+  font-size: 1.4rem;
+  font-style: italic;
+  color: var(--star);
+  font-weight: 300;
+  line-height: 1.6;
+  margin-bottom: 0.75rem;
+}
+.quote cite {
+  font-family: var(--ff-mono);
+  font-size: 0.72rem;
+  color: var(--solar);
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+/* ═══ TIMELINE ═══ */
+.timeline {
+  position: relative;
+  padding-left: 0;
+  margin-top: 3rem;
+  display: grid;
+  gap: 0;
+}
+.timeline::before {
+  content:''; position:absolute;
+  left: 50%; top:0; bottom:0; width:1px;
+  background: linear-gradient(180deg, var(--nebula), var(--solar), var(--nova), var(--aurora));
+  opacity: 0.3;
+}
+.tl-item {
+  display: grid;
+  grid-template-columns: 1fr 60px 1fr;
+  gap: 0;
+  margin-bottom: 3rem;
+  position: relative;
+}
+.tl-item:nth-child(even) .tl-content { grid-column: 3; grid-row: 1; }
+.tl-item:nth-child(even) .tl-empty { grid-column: 1; grid-row: 1; }
+.tl-dot {
+  grid-column: 2;
+  display: flex; align-items: center; justify-content: center;
+  position: relative; z-index: 2;
+}
+.tl-dot-inner {
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  background: var(--nebula);
+  box-shadow: 0 0 20px var(--nebula), 0 0 40px rgba(0,200,255,0.3);
+  transition: transform 0.3s;
+}
+.tl-item:hover .tl-dot-inner { transform: scale(1.5); }
+.tl-content {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1.75rem 2rem;
+  transition: border-color 0.3s, transform 0.3s;
+  position: relative; overflow: hidden;
+}
+.tl-content::before {
+  content:''; position:absolute; top:0; left:0;
+  width:3px; height:100%;
+  background: linear-gradient(var(--nebula), var(--solar));
+}
+.tl-content:hover { border-color: rgba(0,200,255,0.25); transform: translateY(-2px); }
+.tl-year {
+  font-family: var(--ff-mono);
+  font-size: 0.75rem; letter-spacing: 0.2em;
+  color: var(--nebula); margin-bottom: 0.5rem;
+}
+.tl-name {
+  font-family: var(--ff-display);
+  font-size: 1.3rem; font-weight: 600;
+  color: var(--star); margin-bottom: 0.5rem;
+}
+.tl-desc {
+  font-size: 0.9rem; color: var(--muted);
+  line-height: 1.7; font-weight: 300;
+}
+.tl-empty { display: block; }
+
+/* ═══ MATH BLOCKS ═══ */
+.math-universe {
+  background: rgba(4,8,16,0.8);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3rem;
+  margin: 2.5rem 0;
+  position: relative; overflow: hidden;
+}
+.math-universe::before {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(ellipse at top right, rgba(0,200,255,0.04), transparent 60%),
+              radial-gradient(ellipse at bottom left, rgba(255,149,0,0.03), transparent 60%);
+}
+.math-universe h4 {
+  font-family: var(--ff-display);
+  font-size: 1.4rem; font-style: italic;
+  color: var(--gold); margin-bottom: 1.5rem;
+  font-weight: 400;
+}
+.eq {
+  background: rgba(0,200,255,0.04);
+  border: 1px solid rgba(0,200,255,0.1);
+  border-radius: 3px;
+  padding: 1.5rem 2rem;
+  margin: 1.25rem 0;
+  font-family: var(--ff-mono);
+  font-size: 0.95rem;
+  color: var(--nebula);
+  overflow-x: auto;
+  line-height: 1.8;
+}
+.eq.large {
+  font-size: 1.15rem;
+  text-align: center;
+  padding: 2rem;
+  background: rgba(0,200,255,0.06);
+  border-color: rgba(0,200,255,0.2);
+}
+.eq.solar {
+  background: rgba(255,149,0,0.05);
+  border-color: rgba(255,149,0,0.15);
+  color: var(--solar);
+}
+.eq.aurora {
+  background: rgba(0,255,170,0.04);
+  border-color: rgba(0,255,170,0.12);
+  color: var(--aurora);
+}
+.eq.gold {
+  background: rgba(255,201,68,0.05);
+  border-color: rgba(255,201,68,0.15);
+  color: var(--gold);
+}
+.var-row {
+  display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.5rem;
+}
+.var-chip {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 0.5rem 1rem;
+  font-family: var(--ff-mono);
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+.var-chip strong { color: var(--nebula); }
+
+/* ═══ CHAOS SECTION ═══ */
+.chaos-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem; margin-top: 2rem;
+}
+@media(max-width:768px){ .chaos-grid { grid-template-columns: 1fr; } }
+
+/* ═══ LAGRANGE SECTION ═══ */
+.lagrange-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3rem; align-items: start;
+  margin-top: 2rem;
+}
+@media(max-width:900px){ .lagrange-layout { grid-template-columns: 1fr; } }
+
+.point-cards {
+  display: flex; flex-direction: column; gap: 1rem; margin-top: 1.5rem;
+}
+.point-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 1.25rem 1.5rem;
+  display: grid; grid-template-columns: 60px 1fr;
+  gap: 1rem; align-items: center;
+  transition: all 0.3s;
+  cursor: default;
+}
+.point-card:hover { border-color: rgba(0,200,255,0.3); transform: translateX(4px); }
+.point-label {
+  font-family: var(--ff-display);
+  font-size: 1.5rem; font-weight: 700;
+  text-align: center; line-height: 1;
+}
+.point-card.l1 .point-label { color: var(--nova); }
+.point-card.l2 .point-label { color: var(--nebula); }
+.point-card.l3 .point-label { color: var(--solar); }
+.point-card.l4 .point-label { color: var(--aurora); }
+.point-card.l5 .point-label { color: var(--gold); }
+.point-info h5 {
+  font-family: var(--ff-display); font-size: 1rem; font-weight: 600;
+  color: var(--star); margin-bottom: 0.2rem;
+}
+.point-info p { font-size: 0.85rem; color: var(--muted); font-weight: 300; }
+
+/* ═══ JWST HERO BOX ═══ */
+.jwst-box {
+  background: linear-gradient(135deg, rgba(10,22,40,0.95), rgba(15,30,55,0.95));
+  border: 1px solid rgba(0,200,255,0.2);
+  border-radius: 8px;
+  padding: 3rem;
+  margin: 3rem 0;
+  position: relative; overflow: hidden;
+}
+.jwst-box::before {
+  content:'';
+  position:absolute; top:-40px; right:-40px;
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(0,200,255,0.08), transparent 70%);
+  border-radius: 50%;
+}
+.jwst-box::after {
+  content:'';
+  position:absolute; bottom:-60px; left:-60px;
+  width: 250px; height: 250px;
+  background: radial-gradient(circle, rgba(255,149,0,0.06), transparent 70%);
+  border-radius: 50%;
+}
+.jwst-tag {
+  font-family: var(--ff-mono); font-size: 0.68rem;
+  letter-spacing: 0.25em; text-transform: uppercase;
+  color: var(--nebula); margin-bottom: 1rem;
+  display: flex; align-items: center; gap: 0.75rem;
+}
+.jwst-tag::before { content:'◈'; font-size: 0.8rem; }
+.jwst-box h3 {
+  font-family: var(--ff-display);
+  font-size: 2.2rem; font-weight: 300; font-style: italic;
+  color: var(--star); margin-bottom: 1.5rem;
+}
+.jwst-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.5rem; margin: 2rem 0;
+}
+.jwst-stat {
+  text-align: center;
+  padding: 1.25rem;
+  background: rgba(0,0,0,0.3);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+.jwst-stat .val {
+  font-family: var(--ff-display);
+  font-size: 1.8rem; font-weight: 700;
+  color: var(--nebula); display: block; margin-bottom: 0.25rem;
+}
+.jwst-stat .unit {
+  font-family: var(--ff-mono); font-size: 0.65rem;
+  letter-spacing: 0.15em; text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ═══ SIMULATION CANVAS SECTION ═══ */
+.sim-section {
+  background: var(--deep);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+#sim-canvas {
+  display: block; width: 100%;
+  background: var(--void);
+  border-radius: 4px;
+  cursor: default;
+}
+.sim-controls {
+  display: flex; flex-wrap: wrap; gap: 1rem;
+  align-items: center; padding: 1.5rem 2rem;
+  background: rgba(4,8,16,0.8);
+  border-top: 1px solid var(--border);
+}
+.ctrl {
+  display: flex; flex-direction: column; gap: 0.4rem; flex: 1; min-width: 140px;
+}
+.ctrl-label {
+  font-family: var(--ff-mono); font-size: 0.68rem;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--muted);
+}
+.ctrl-label span { color: var(--nebula); }
+input[type="range"] {
+  -webkit-appearance: none; appearance: none;
+  height: 3px; background: rgba(0,200,255,0.2);
+  border-radius: 2px; outline: none; width: 100%;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--nebula); cursor: pointer;
+  box-shadow: 0 0 10px rgba(0,200,255,0.6);
+}
+.sim-btn {
+  font-family: var(--ff-mono); font-size: 0.72rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 0.6rem 1.5rem;
+  border: 1px solid var(--nebula);
+  color: var(--nebula); background: transparent;
+  border-radius: 2px; cursor: pointer; transition: all 0.2s;
+  white-space: nowrap;
+}
+.sim-btn:hover { background: var(--nebula); color: var(--void); }
+.sim-btn.active { background: var(--nebula); color: var(--void); }
+
+/* ═══ LAGRANGE SIM ═══ */
+#lagrange-canvas {
+  display: block; width: 100%; height: 500px;
+  background: var(--void); border-radius: 4px;
+}
+
+/* ═══ APPLICATIONS GRID ═══ */
+.apps-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 1.5rem; margin-top: 2rem;
+}
+.app-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2rem;
+  transition: all 0.3s;
+  position: relative; overflow: hidden;
+}
+.app-card::after {
+  content:''; position:absolute;
+  bottom:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, var(--nebula), var(--solar));
+  transform: scaleX(0); transition: transform 0.3s;
+  transform-origin: left;
+}
+.app-card:hover { border-color: rgba(0,200,255,0.2); transform: translateY(-3px); }
+.app-card:hover::after { transform: scaleX(1); }
+.app-icon { font-size: 2rem; margin-bottom: 1rem; display: block; }
+.app-title {
+  font-family: var(--ff-display); font-size: 1.2rem; font-weight: 600;
+  color: var(--star); margin-bottom: 0.5rem;
+}
+.app-desc { font-size: 0.9rem; color: var(--muted); font-weight: 300; line-height: 1.7; }
+
+/* ═══ LITERARY SECTION ═══ */
+.literary-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 4rem; align-items: start;
+}
+@media(max-width:900px){ .literary-grid { grid-template-columns: 1fr; } }
+.book-visual {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3rem 2rem;
+  text-align: center;
+  position: relative; overflow: hidden;
+}
+.book-title-display {
+  font-family: var(--ff-display);
+  font-size: 2.5rem; font-weight: 300;
+  font-style: italic; color: var(--star);
+  line-height: 1.2; margin-bottom: 0.5rem;
+}
+.book-author {
+  font-family: var(--ff-mono); font-size: 0.7rem;
+  letter-spacing: 0.2em; color: var(--solar);
+  text-transform: uppercase; margin-bottom: 2rem;
+}
+
+/* ═══ CHAOS LYAPUNOV ═══ */
+.chaos-visual {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2rem; text-align: center;
+}
+#chaos-canvas {
+  width: 100%; height: 300px;
+  border-radius: 3px; display: block;
+}
+
+/* ═══ INFO CARDS ═══ */
+.info-strip {
+  background: rgba(0,200,255,0.04);
+  border-left: 3px solid var(--nebula);
+  padding: 1.5rem 2rem;
+  border-radius: 0 4px 4px 0;
+  margin: 2rem 0;
+}
+.info-strip.solar { border-color: var(--solar); background: rgba(255,149,0,0.04); }
+.info-strip.aurora { border-color: var(--aurora); background: rgba(0,255,170,0.03); }
+.info-strip strong { color: var(--nebula); }
+.info-strip.solar strong { color: var(--solar); }
+
+/* ═══ FOOTER ═══ */
+footer {
+  position: relative; z-index: 1;
+  border-top: 1px solid var(--border);
+  padding: 4rem 2rem;
+  text-align: center;
+}
+.footer-title {
+  font-family: var(--ff-display);
+  font-size: 3rem; font-weight: 300; font-style: italic;
+  color: var(--star); margin-bottom: 1rem; opacity: 0.4;
+}
+.footer-sub {
+  font-family: var(--ff-mono); font-size: 0.7rem;
+  letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--dim);
+}
+.footer-refs {
+  margin-top: 2rem;
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: 1.5rem;
+  font-family: var(--ff-mono); font-size: 0.65rem;
+  color: var(--dim); letter-spacing: 0.08em;
+}
+
+/* ═══ SCROLL REVEAL ═══ */
+.reveal {
+  opacity: 0; transform: translateY(40px);
+  transition: opacity 0.8s cubic-bezier(0.16,1,0.3,1),
+              transform 0.8s cubic-bezier(0.16,1,0.3,1);
+}
+.reveal.left { transform: translateX(-40px); }
+.reveal.right { transform: translateX(40px); }
+.reveal.visible { opacity:1; transform: none; }
+
+/* ═══ KEYFRAMES ═══ */
+@keyframes fadeDown {
+  from { opacity:0; transform: translateY(-20px); }
+  to { opacity:1; transform: translateY(0); }
+}
+@keyframes heroReveal {
+  from { opacity:0; transform: translateY(60px) scale(0.95); filter: blur(10px); }
+  to { opacity:1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes scrollPulse {
+  0%,100% { opacity: 0.3; transform: scaleY(1); }
+  50% { opacity: 1; transform: scaleY(1.2); }
+}
+@keyframes orbitGlow {
+  0%,100% { box-shadow: 0 0 20px var(--nebula); }
+  50% { box-shadow: 0 0 40px var(--nebula), 0 0 80px rgba(0,200,255,0.3); }
+}
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-12px); }
+}
+
+/* Responsive */
+@media(max-width:768px){
+  nav { padding: 1rem; }
+  .nav-links { display: none; }
+  .timeline::before { left: 20px; }
+  .tl-item { grid-template-columns: 40px 1fr; }
+  .tl-dot { grid-column: 1; }
+  .tl-content { grid-column: 2; }
+  .tl-item:nth-child(even) .tl-content { grid-column: 2; grid-row: unset; }
+  .tl-item:nth-child(even) .tl-empty { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- STAR FIELD -->
+<canvas id="starfield"></canvas>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-brand">Le Problème des Trois Corps</div>
+  <div class="nav-links">
+    <a href="#histoire">Histoire</a>
+    <a href="#mathematiques">Mathématiques</a>
+    <a href="#chaos">Chaos</a>
+    <a href="#lagrange">Lagrange & JWST</a>
+    <a href="#simulation">Simulation</a>
+    <a href="#litterature">Littérature</a>
+  </div>
+</nav>
+
+<!-- ══════════════════════════════════ HERO ══════════════════════════════════ -->
+<div class="hero">
+  <canvas id="hero-canvas"></canvas>
+  <div class="hero-content">
+    <p class="hero-epigraph">« La science ne connaît pas de frontière, car la connaissance appartient à l'humanité. »</p>
+    <h1 class="hero-title">Le Problème<br>des <em>Trois Corps</em></h1>
+    <p class="hero-subtitle">L'Énigme qui défie la raison depuis trois siècles</p>
+    <p class="hero-desc">
+      Trois masses ponctuelles. Trois champs gravitationnels. Une danse cosmique d'une complexité si vertigineuse
+      qu'elle a brisé les certitudes de Newton, révélé le chaos à Poincaré,
+      et placé le télescope James Webb aux confins du système solaire.
+    </p>
+  </div>
+  <div class="hero-scroll">
+    <span>Descendre dans l'abîme</span>
+    <div class="scroll-line"></div>
+  </div>
+</div>
+
+<div class="cosmic-divider"></div>
+
+<!-- ══════════════════════════════════ INTRO POÉTIQUE ══════════════════════════════════ -->
+<div class="section-wrap narrow">
+  <div class="reveal">
+    <div class="quote" style="margin-top:0;">
+      <p>Imaginez trois soleils dans le ciel. Pas une lune, pas une étoile lointaine — trois soleils rugissants, chacun tirant les deux autres dans un ballet gravitationnel sans fin. Nul mathématicien, depuis Newton jusqu'à nos supercalculateurs, n'a jamais pu prédire leur danse au-delà de quelques instants.</p>
+      <cite>— L'intuition du problème</cite>
+    </div>
+  </div>
+
+  <div class="reveal">
+    <p class="lead">Ce problème, en apparence simple — trois objets, trois forces, trois trajectoires — se révèle être l'un des abîmes les plus profonds des mathématiques. Il a engendré la théorie du chaos, transformé notre compréhension de la mécanique céleste, et conduit des génies à la limite de la raison.</p>
+
+    <p class="body-text">En 1687, Isaac Newton résout brillamment le problème à deux corps : la Terre et la Lune, le Soleil et Jupiter. La solution est élégante, close, parfaite — une ellipse de Kepler décrite par des équations analytiques exactes. Puis il essaie d'ajouter un troisième corps. Et tout s'effondre.</p>
+
+    <p class="body-text">Deux siècles plus tard, Henri Poincaré démontrera ce que Newton avait pressenti : le problème des trois corps est, dans le cas général, <em>rigoureusement insoluble</em> — non par manque d'ingéniosité humaine, mais parce que la nature elle-même y a caché l'infini.</p>
+  </div>
+</div>
+
+<div class="cosmic-divider"></div>
+
+<!-- ══════════════════════════════════ HISTOIRE ══════════════════════════════════ -->
+<div class="section-wrap" id="histoire">
+  <div class="section-tag reveal">Section I — Genèse</div>
+  <h2 class="title reveal">Une Saga de <em>trois siècles</em></h2>
+  <p class="lead reveal">De Newton à la mécanique quantique, le problème des trois corps a jalousé les plus grands esprits de l'histoire des sciences, laissant chacun avec la conviction d'avoir frôlé quelque chose d'inexprimable.</p>
+
+  <div class="timeline reveal">
+
+    <div class="tl-item">
+      <div class="tl-content">
+        <div class="tl-year">1687</div>
+        <div class="tl-name">Isaac Newton — <em>Principia Mathematica</em></div>
+        <div class="tl-desc">Newton résout le problème à deux corps par les lois de la gravitation universelle. Immédiatement, il tente d'incorporer la Lune, la Terre et le Soleil dans un système à trois corps pour expliquer les perturbations de l'orbite lunaire. Il y passe des années entières, avouant que ce seul problème « l'a rendu la tête malade ».</div>
+      </div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background:var(--nebula)"></div></div>
+      <div class="tl-empty"></div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-empty"></div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background:var(--solar)"></div></div>
+      <div class="tl-content">
+        <div class="tl-year">1740–1760</div>
+        <div class="tl-name">Euler, Clairaut, d'Alembert — La course à la Lune</div>
+        <div class="tl-desc">L'Académie royale de Paris offre des prix pour prédire le mouvement de la Lune. Euler développe les premières méthodes de perturbation — des approximations successives. Clairaut trouve la précession des apsides lunaires. Ces solutions sont des approximations, jamais des solutions exactes.</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-content">
+        <div class="tl-year">1772</div>
+        <div class="tl-name">Joseph-Louis Lagrange — Les Points d'Équilibre</div>
+        <div class="tl-desc">Lagrange découvre cinq points remarquables dans le problème à trois corps restreint (le cas où l'un des corps est de masse négligeable), où la gravité et la force centrifuge s'équilibrent parfaitement. Ces cinq points — L₁ à L₅ — deviendront 230 ans plus tard le sanctuaire du télescope spatial James Webb.</div>
+      </div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background:var(--aurora)"></div></div>
+      <div class="tl-empty"></div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-empty"></div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background:var(--gold)"></div></div>
+      <div class="tl-content">
+        <div class="tl-year">1887–1889</div>
+        <div class="tl-name">Henri Poincaré — La Découverte du Chaos</div>
+        <div class="tl-desc">Pour le prix du roi Oscar II de Suède, Poincaré travaille pendant deux ans sur le problème à trois corps. Il publie une preuve de stabilité... puis découvre une erreur fondamentale. La correction révèle quelque chose de bouleversant : les orbites peuvent être <em>chaotiques</em>, infiniment sensibles aux conditions initiales. C'est la naissance de la théorie du chaos.</div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-content">
+        <div class="tl-year">1954–1963</div>
+        <div class="tl-name">Kolmogorov, Arnold, Moser — Le Théorème KAM</div>
+        <div class="tl-desc">Le théorème KAM (Kolmogorov-Arnold-Moser) montre qu'une fraction positive du espace des phases possède des orbites quasi-périodiques stables — comme des îlots de calme dans un océan chaotique. La plupart des configurations restent néanmoins chaotiques. Un équilibre fragile entre ordre et chaos.</div>
+      </div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background:var(--nova)"></div></div>
+      <div class="tl-empty"></div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-empty"></div>
+      <div class="tl-dot"><div class="tl-dot-inner" style="background:var(--nebula)"></div></div>
+      <div class="tl-content">
+        <div class="tl-year">2000–Présent</div>
+        <div class="tl-name">Šuvakov & Dmitrašinović — Les Solutions Chorégraphiques</div>
+        <div class="tl-desc">Des physiciens serbes découvrent 13 nouvelles familles de solutions périodiques en 2013, dont des « chorégraphies » où les trois corps se poursuivent sur une courbe fermée en forme de huit. En 2018, ils en trouvent plus de 1000. Ces solutions numériques sont des joyaux mathématiques, mais toujours des cas exceptionnels d'un problème fondamentalement incalculable.</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="cosmic-divider"></div>
+
+<!-- ══════════════════════════════════ MATHÉMATIQUES ══════════════════════════════════ -->
+<div class="section-wrap" id="mathematiques">
+  <div class="section-tag reveal">Section II — Formulation</div>
+  <h2 class="title reveal">La <em>Beauté Sauvage</em> des Équations</h2>
+  <p class="lead reveal">Le problème des trois corps se formule avec une élégance trompeuse. Quelques lignes suffisent à l'écrire. Une éternité ne suffit pas à le résoudre.</p>
+
+  <div class="reveal">
+  <div class="math-universe">
+    <h4>⬡ Formulation Newtonienne — Équations du Mouvement</h4>
+    <p class="body-text" style="font-size:0.95rem;margin-bottom:1.5rem;">Soient trois corps de masses m₁, m₂, m₃ avec positions vectorielles <strong style="color:var(--star)">r₁, r₂, r₃ ∈ ℝ³</strong>. La loi de gravitation universelle de Newton donne pour chaque corps i :</p>
+
+    <div class="eq large">
+      mᵢ <strong style="color:var(--star)">r̈ᵢ</strong> = −G · mᵢ · Σⱼ≠ᵢ  mⱼ · (rᵢ − rⱼ) / |rᵢ − rⱼ|³
+    </div>
+
+    <p class="body-text" style="font-size:0.9rem;">Ce qui développe explicitement en 3 équations vectorielles couplées :</p>
+
+    <div class="eq">
+m₁ r̈₁ = −G·m₁·m₂ · (r₁−r₂)/|r₁−r₂|³  −  G·m₁·m₃ · (r₁−r₃)/|r₁−r₃|³
+
+m₂ r̈₂ = −G·m₂·m₁ · (r₂−r₁)/|r₂−r₁|³  −  G·m₂·m₃ · (r₂−r₃)/|r₂−r₃|³
+
+m₃ r̈₃ = −G·m₃·m₁ · (r₃−r₁)/|r₃−r₁|³  −  G·m₃·m₂ · (r₃−r₂)/|r₃−r₂|³
+    </div>
+
+    <div class="var-row">
+      <div class="var-chip"><strong>G</strong> = 6.674 × 10⁻¹¹ N·m²·kg⁻²</div>
+      <div class="var-chip"><strong>rᵢ</strong> vecteur position du corps i</div>
+      <div class="var-chip"><strong>r̈ᵢ</strong> accélération (dérivée seconde)</div>
+      <div class="var-chip"><strong>mᵢ</strong> masse du corps i</div>
+      <div class="var-chip"><strong>|rᵢ−rⱼ|</strong> distance euclidienne</div>
+    </div>
+  </div>
+  </div>
+
+  <div class="reveal">
+  <div class="math-universe">
+    <h4>⬡ Formulation Hamiltonienne — Le Formalisme Élégant</h4>
+    <p class="body-text" style="font-size:0.95rem;margin-bottom:1.5rem;">Le problème se reformule avantageusement en mécanique analytique. Définissons les impulsions généralisées <strong style="color:var(--star)">pᵢ = mᵢ ṙᵢ</strong>. L'Hamiltonien total H = T + V est :</p>
+
+    <div class="eq large solar">
+      H(r,p) = Σᵢ |pᵢ|² / (2mᵢ)  −  G · Σᵢ&lt;ⱼ  mᵢmⱼ / |rᵢ−rⱼ|
+    </div>
+
+    <p class="body-text" style="font-size:0.9rem;">Les équations du mouvement découlent des équations canoniques de Hamilton :</p>
+    <div class="eq solar">
+ṙᵢ = ∂H/∂pᵢ = pᵢ/mᵢ         (vitesse = impulsion/masse)
+
+ṗᵢ = −∂H/∂rᵢ                  (force = −gradient du potentiel)
+    </div>
+
+    <div class="info-strip solar" style="margin-top:1.5rem;">
+      <strong>Espace des phases :</strong> L'état complet du système vit dans un espace de dimension 18 : 3 corps × (3 coordonnées de position + 3 de vitesse) = 18 degrés de liberté. Les intégrales premières (énergie, moment linéaire, moment angulaire) réduisent cet espace, mais il reste au moins 6 dimensions — bien trop pour une solution analytique générale.
+    </div>
+  </div>
+  </div>
+
+  <div class="reveal">
+  <div class="math-universe">
+    <h4>⬡ Les Intégrales Premières — Ce que l'on peut sauver</h4>
+    <p class="body-text" style="font-size:0.95rem;margin-bottom:1.5rem;">Malgré l'irréductibilité du problème, plusieurs quantités sont conservées au cours du mouvement :</p>
+
+    <div class="eq aurora">
+E = T + V = constante                      (Conservation de l'énergie)
+
+P = Σᵢ mᵢ ṙᵢ = constante                  (Moment cinétique total)
+
+L = Σᵢ mᵢ (rᵢ × ṙᵢ) = constante           (Moment angulaire)
+
+Bruns (1887) : il n'existe pas d'intégrale première algébrique supplémentaire.
+    </div>
+
+    <div class="info-strip aurora" style="margin-top:1.5rem;">
+      <strong>Théorème de Bruns (1887) :</strong> Il n'existe que dix intégrales premières algébriques indépendantes pour le problème à n corps (n ≥ 3) : 3 pour le momentum linéaire, 3 pour le moment angulaire, 1 pour l'énergie, et 3 pour le mouvement du centre de masse. Ces dix lois de conservation ne suffisent pas à rendre le système intégrable au sens de Liouville.
+    </div>
+  </div>
+  </div>
+
+  <h3 class="subtitle reveal">Pourquoi est-il insoluble ?</h3>
+  <div class="reveal">
+    <p class="body-text">La réponse profonde vient de la topologie. En 1889, Poincaré démontre que les solutions générales du problème des trois corps ne peuvent être exprimées en termes de fonctions analytiques usuelles (polynômes, exponentielles, fonctions trigonométriques). Les trajectoires peuvent s'entrecroiser de manière si complexe dans l'espace des phases qu'elles forment ce que Poincaré lui-même appela une « toile inextricable ».</p>
+
+    <div class="quote">
+      <p>Que l'on tente de se représenter la figure formée par ces deux courbes et leurs intersections infinies en nombre, chacune ayant un contact à l'infini avec elle-même... Rien ne peut donner une idée de la complexité de cette figure, que je ne cherche pas à dessiner.</p>
+      <cite>— Henri Poincaré, Méthodes Nouvelles de la Mécanique Céleste, 1892</cite>
+    </div>
+
+    <p class="body-text">Cette impossibilité n'est pas un aveu d'ignorance — c'est une propriété intrinsèque de la nature. Les solutions divergent exponentiellement à partir de conditions initiales infiniment proches : c'est la définition même du chaos déterministe.</p>
+  </div>
+</div>
+
+<div class="cosmic-divider"></div>
+
+<!-- ══════════════════════════════════ CHAOS ══════════════════════════════════ -->
+<div class="section-wrap" id="chaos">
+  <div class="section-tag reveal">Section III — L'Abîme</div>
+  <h2 class="title reveal">Le <em>Chaos</em> Déterministe</h2>
+  <p class="lead reveal">Poincaré a découvert quelque chose de profondément troublant : un système régi par des lois parfaitement déterministes peut se comporter de manière imprévisible. Ce n'est pas du hasard — c'est infiniment pire.</p>
+
+  <div class="chaos-grid reveal">
+    <div class="chaos-visual">
+      <canvas id="chaos-canvas"></canvas>
+      <p style="font-family:var(--ff-mono);font-size:0.7rem;color:var(--muted);margin-top:1rem;letter-spacing:0.1em;text-transform:uppercase;">Deux trajectoires quasi-identiques divergent exponentiellement</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:1.5rem;">
+      <div class="math-universe" style="margin:0;">
+        <h4 style="font-size:1.1rem;">⬡ Exposant de Lyapunov</h4>
+        <div class="eq" style="font-size:0.85rem;padding:1rem;">
+|δ(t)| ≈ |δ(0)| · e^(λt)
+
+λ > 0 → système chaotique
+λ = 0 → cas limite
+λ &lt; 0 → attracteur stable
+        </div>
+        <p style="color:var(--muted);font-size:0.85rem;margin-top:0.75rem;font-weight:300;">λ mesure la vitesse de divergence. Pour le problème des trois corps, λ peut être positif pour presque toutes les configurations génériques.</p>
+      </div>
+      <div class="math-universe" style="margin:0;">
+        <h4 style="font-size:1.1rem;">⬡ Temps de Lyapunov du Système Solaire</h4>
+        <div class="eq solar" style="font-size:0.85rem;padding:1rem;">
+τ_Lyapunov ≈ 5 millions d'années
+
+Horizon de prédiction : ~100 Ma
+(Laskar, 1989 — simulation numérique)
+        </div>
+        <p style="color:var(--muted);font-size:0.85rem;margin-top:0.75rem;font-weight:300;">Laskar a démontré que l'orbite de Mercure peut devenir chaotique dans 5 milliards d'années, avec une probabilité non nulle d'éjection ou de collision avec Vénus.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="reveal" style="margin-top:2.5rem;">
+  <div class="math-universe">
+    <h4>⬡ La Section de Poincaré — Visualiser le Chaos</h4>
+    <p class="body-text" style="font-size:0.9rem;">Pour visualiser un système à 18 dimensions, Poincaré invente une technique révolutionnaire : prendre une « coupe » 2D de l'espace des phases. Chaque fois que la trajectoire traverse un plan défini, on note le point. Si le système est régulier, les points forment des courbes closes. S'ils remplissent le plan aléatoirement — c'est le chaos.</p>
+    <div class="eq" style="text-align:center;font-size:0.9rem;">
+Σ = { (q,p) ∈ ℝ⁴ : q₁ = 0, ṗ₁ > 0 }
+
+Points réguliers → tores KAM (courbes fermées)
+Points chaotiques → mer stochastique (nuage diffus)
+    </div>
+  </div>
+  </div>
+
+  <div class="reveal">
+    <div class="quote" style="border-color:var(--nova);">
+      <p>Le déterminisme implique-t-il la prévisibilité ? Non. Voilà ce que nous avons appris du problème des trois corps. L'univers peut être entièrement déterministe et totalement imprévisible en même temps.</p>
+      <cite>— Essence de la découverte de Poincaré</cite>
+    </div>
+  </div>
+</div>
+
+<div class="cosmic-divider"></div>
+
+<!-- ══════════════════════════════════ LAGRANGE & JWST ══════════════════════════════════ -->
+<div class="section-wrap" id="lagrange">
+  <div class="section-tag reveal">Section IV — Les Îlots de Stabilité</div>
+  <h2 class="title reveal">Les Points de <em>Lagrange</em><br>& le Télescope James Webb</h2>
+  <p class="lead reveal">Dans l'océan déchaîné du chaos gravitationnel, il existe cinq îlots de paix parfaite — les points de Lagrange. C'est dans l'un d'eux, à 1.5 million de kilomètres de la Terre, que repose l'œil le plus puissant de l'humanité.</p>
+
+  <div class="lagrange-layout reveal">
+    <div>
+      <h3 class="subtitle" style="margin-top:0;">Le Problème Restreint à Trois Corps</h3>
+      <p class="body-text">Lagrange considère un cas particulier crucial : supposons que le troisième corps (masse m₃) est <em>infiniment moins massif</em> que les deux premiers (m₃ ≪ m₁, m₂). Il n'influence alors pas leurs trajectoires — il se contente de répondre à leur champ gravitationnel combiné.</p>
+      <p class="body-text">Dans le référentiel tournant (corotating frame) où les deux corps massifs sont fixes, Lagrange cherche les points où la force nette (gravité des deux corps + force fictive centrifuge) est nulle. Il en trouve cinq.</p>
+
+      <div class="math-universe" style="margin:1.5rem 0 0;">
+        <h4>⬡ Le Potentiel Effectif</h4>
+        <div class="eq large" style="font-size:0.88rem;">
+U_eff(x,y) = −G·m₁/r₁ − G·m₂/r₂ − ½·ω²·(x²+y²)
+        </div>
+        <p style="color:var(--muted);font-size:0.85rem;margin-top:0.75rem;">Les points de Lagrange sont les points critiques de U_eff — là où ∇U_eff = 0. Ce potentiel combine la gravité newtonienne et le terme centrifuge lié à la rotation du référentiel.</p>
+        <div class="eq" style="font-size:0.82rem;margin-top:1rem;">
+ω² = G(m₁+m₂)/d³     (3ème loi de Kepler, d = distance m₁-m₂)
+
+r₁ = distance au corps 1, r₂ = distance au corps 2
+        </div>
+      </div>
+    </div>
+
+    <div class="point-cards">
+      <div class="point-card l1">
+        <div class="point-label">L₁</div>
+        <div class="point-info">
+          <h5>Point Intérieur</h5>
+          <p>Entre les deux corps. Instable. Utilisé pour surveiller le Soleil (SOHO, DSCOVR). Equilibre entre deux attractions opposées.</p>
+        </div>
+      </div>
+      <div class="point-card l2">
+        <div class="point-label">L₂</div>
+        <div class="point-info">
+          <h5>Point Extérieur — JWST ici</h5>
+          <p>Au-delà du corps mineur (Terre). Instable, mais idéal pour l'astronomie : toujours dans l'ombre de la Terre. Herschel, Planck, James Webb.</p>
+        </div>
+      </div>
+      <div class="point-card l3">
+        <div class="point-label">L₃</div>
+        <div class="point-info">
+          <h5>Point Antipodal</h5>
+          <p>À l'opposé du corps mineur, au-delà du corps massif. Instable. Point purement théorique, difficile à exploiter.</p>
+        </div>
+      </div>
+      <div class="point-card l4">
+        <div class="point-label">L₄</div>
+        <div class="point-info">
+          <h5>Triangle Équilatéral (+60°)</h5>
+          <p><strong style="color:var(--aurora)">Stable !</strong> Forme un triangle équilatéral avec m₁ et m₂. Troie et Grecs de Jupiter. Les astéroïdes Troyens y logent depuis des milliards d'années.</p>
+        </div>
+      </div>
+      <div class="point-card l5">
+        <div class="point-label">L₅</div>
+        <div class="point-info">
+          <h5>Triangle Équilatéral (−60°)</h5>
+          <p><strong style="color:var(--gold)">Stable !</strong> Symétrique à L₄. Autres astéroïdes Troyens. Proposé comme site de futures colonies spatiales (point de collection naturel de débris et ressources).</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Démonstration mathématique L2 -->
+  <div class="reveal" style="margin-top:3rem;">
+  <div class="math-universe">
+    <h4>⬡ Calcul du Point L₂ — Système Soleil-Terre</h4>
+    <p class="body-text" style="font-size:0.9rem;margin-bottom:1rem;">Sur l'axe Soleil-Terre, au-delà de la Terre (coordonnée x = d + r, où r est la distance Terre–L₂) :</p>
+
+    <div class="eq" style="font-size:0.85rem;">
+Condition d'équilibre : gravité Soleil + gravité Terre + centrifuge = 0
+
+−G·M_⊙/(d+r)²  +  G·M_⊕/r²  +  ω²·(d+r) = 0
+
+Avec ω² = G(M_⊙+M_⊕)/d³ ≈ G·M_⊙/d³   (car M_⊙ ≫ M_⊕)
+    </div>
+
+    <p style="color:var(--muted);font-size:0.85rem;margin:1rem 0;">En posant ε = r/d ≪ 1 et développant au premier ordre (approximation de Hill) :</p>
+
+    <div class="eq large gold">
+r_L₂ ≈ d · ∛(M_⊕ / 3M_⊙)  ≈  d · ∛(μ/3)
+
+μ = M_⊕/(M_⊙+M_⊕) ≈ 3.003 × 10⁻⁶
+    </div>
+
+    <div class="eq gold" style="font-size:0.9rem;">
+Application numérique :
+r_L₂ ≈ 1.496×10¹¹ m × ∛(3.003×10⁻⁶ / 3)
+r_L₂ ≈ 1.496×10¹¹ × 1.003×10⁻² 
+r_L₂ ≈ <strong style="color:var(--star)">1.501 × 10⁹ m ≈ 1.5 millions de km</strong>  ✓
+    </div>
+
+    <div class="info-strip" style="margin-top:1.5rem;">
+      <strong>Vérification :</strong> Cette valeur de ~1.5 million de km correspond exactement à la distance orbitale du JWST ! Le calcul lagrangien, datant de 1772, prédit avec une précision remarquable l'emplacement du télescope le plus sophistiqué de l'humanité.
+    </div>
+  </div>
+  </div>
+
+  <!-- Stabilité L4/L5 -->
+  <div class="reveal" style="margin-top:2rem;">
+  <div class="math-universe">
+    <h4>⬡ Stabilité de L₄ et L₅ — Le Miracle de l'Équilatéral</h4>
+    <p class="body-text" style="font-size:0.9rem;">L₁, L₂, L₃ sont des points de selle du potentiel effectif (comme le sommet d'une montagne) : instables, le moindre écart cause une dérive exponentielle. L₄ et L₅ sont des maxima locaux du potentiel — ce qui semble instable ! Paradoxalement, ils sont stables.</p>
+
+    <div class="eq aurora" style="font-size:0.85rem;">
+Analyse de stabilité linéaire : valeurs propres de la matrice Jacobienne
+à L₄ et L₅ sont purement imaginaires si et seulement si :
+
+m₁/m₂  >  (25 + √(621)) / 2  ≈  24.96
+
+→ La masse dominante doit être ≥ 24.96 fois plus grande que l'autre.
+
+Pour Soleil-Terre : M_⊙/M_⊕ ≈ 333 000 ≫ 25  ✓
+Pour Soleil-Jupiter : M_⊙/M_J ≈ 1047 ≫ 25   ✓
+    </div>
+    <p style="color:var(--muted);font-size:0.85rem;margin-top:1rem;">Cette condition est vérifiée dans tout notre système solaire ! C'est pourquoi les astéroïdes Troyens de Jupiter (plus de 10 000 connus aux points L₄ et L₅) s'y trouvent depuis la formation du système solaire, il y a 4.5 milliards d'années.</p>
+  </div>
+  </div>
+
+  <!-- JWST -->
+  <div class="jwst-box reveal">
+    <div class="jwst-tag">James Webb Space Telescope — Point L₂ du système Soleil-Terre</div>
+    <h3>L'Enfant du Problème des Trois Corps</h3>
+    <p class="body-text" style="font-size:0.95rem;">Le JWST n'orbite pas autour de la Terre, ni autour du Soleil. Il exécute une <strong style="color:var(--nebula)">orbite halo</strong> autour du point L₂ — une danse soigneusement chorégraphiée à 1.5 million de kilomètres de nous, en utilisant exactement la même physique que Lagrange avait calculée à la main en 1772.</p>
+
+    <div class="jwst-stats">
+      <div class="jwst-stat">
+        <span class="val">1.5M</span>
+        <span class="unit">km de la Terre — Point L₂</span>
+      </div>
+      <div class="jwst-stat">
+        <span class="val">∛(μ/3)</span>
+        <span class="unit">Formule lagrangienne exacte</span>
+      </div>
+      <div class="jwst-stat">
+        <span class="val">6.5 m</span>
+        <span class="unit">Diamètre du miroir primaire</span>
+      </div>
+      <div class="jwst-stat">
+        <span class="val">−233°C</span>
+        <span class="unit">Température de fonctionnement</span>
+      </div>
+      <div class="jwst-stat">
+        <span class="val">~180 j</span>
+        <span class="unit">Période de l'orbite halo</span>
+      </div>
+      <div class="jwst-stat">
+        <span class="val">13.8 Ga</span>
+        <span class="unit">Profondeur temporelle observée</span>
+      </div>
+    </div>
+
+    <p class="body-text" style="font-size:0.92rem;"><strong style="color:var(--nebula)">Pourquoi L₂ ?</strong> En ce point, la Terre et le Soleil sont toujours dans la même direction. Le bouclier solaire du JWST peut ainsi bloquer simultanément le rayonnement des deux. De plus, le télescope tourne avec la Terre autour du Soleil — aucune correction majeure de trajectoire n'est nécessaire, seulement de petites impulsions périodiques pour corriger l'instabilité intrinsèque du point L₂.</p>
+
+    <div class="info-strip" style="margin-top:1.5rem;">
+      <strong>L'orbite halo :</strong> Le JWST ne reste pas exactement en L₂ (instable) mais décrit une <strong>orbite halo quasi-périodique</strong> autour de ce point. La taille de cette orbite (~800 000 km de diamètre) est choisie pour éviter que le JWST ne passe dans l'ombre de la Terre, ce qui couperait les communications. Les corrections de trajectoire consomment environ 2-4 m/s de ΔV par an — une infime quantité de carburant, calculée selon la dynamique lagrangienne à trois corps.
+    </div>
+  </div>
+</div>
+
+<div class="cosmic-divider"></div>
+
+<!-- ══════════════════════════════════ SIMULATION ══════════════════════════════════ -->
+<div class="full-bleed sim-section" id="simulation">
+  <div style="padding:3rem 2rem 2rem;max-width:1140px;margin:0 auto;">
+    <div class="section-tag">Section V — Laboratoire Virtuel</div>
+    <h2 class="title" style="font-size:clamp(2rem,5vw,4rem);">Simulation <em>Interactive</em></h2>
+    <p style="color:var(--muted);font-weight:300;font-size:1rem;margin-bottom:1.5rem;">Explorez le chaos gravitationnel en temps réel. Chaque configuration révèle un univers différent — certains stables, d'autres chaotiques, d'autres encore s'éjectant vers l'infini. L'intégrateur numérique utilise la méthode de Runge-Kutta RK4.</p>
+  </div>
+
+  <div style="max-width:1140px;margin:0 auto;padding:0 2rem;">
+    <canvas id="sim-canvas" height="520"></canvas>
+  </div>
+
+  <div class="sim-controls" style="max-width:1140px;margin:0 auto;">
+    <div class="ctrl">
+      <div class="ctrl-label">Scénario</div>
+      <select id="scenario-select" style="background:var(--surface);border:1px solid var(--border);color:var(--text);padding:0.4rem 0.6rem;font-family:var(--ff-mono);font-size:0.75rem;border-radius:2px;outline:none;">
+        <option value="figure8">Chorégraphie en Huit</option>
+        <option value="lagrange">Triangle de Lagrange</option>
+        <option value="chaos">Configuration Chaotique</option>
+        <option value="slingshot">Effet de Fronde</option>
+        <option value="binary">Binaire + Visiteur</option>
+      </select>
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-label">Vitesse · <span id="speed-val">1.0</span>×</div>
+      <input type="range" id="speed-ctrl" min="0.1" max="5" step="0.1" value="1">
+    </div>
+    <div class="ctrl">
+      <div class="ctrl-label">Traînée · <span id="trail-val">200</span></div>
+      <input type="range" id="trail-ctrl" min="20" max="800" step="20" value="200">
+    </div>
+    <button class="sim-btn active" id="btn-play">⏸ Pause</button>
+    <button class="sim-btn" id="btn-reset-sim">↺ Reset</button>
+    <div style="font-family:var(--ff-mono);font-size:0.7rem;color:var(--dim);">
+      <div>E = <span id="energy-display" style="color:var(--nebula)">—</span></div>
+      <div>t = <span id="time-display" style="color:var(--solar)">0.00</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- Lagrange Visualisation -->
+<div class="section-wrap" style="padding-top:5rem;">
+  <div class="section-tag reveal">Visualisation — Points de Lagrange</div>
+  <h3 class="subtitle reveal">La Topographie du Potentiel Effectif</h3>
+  <p class="body-text reveal">La carte ci-dessous montre le potentiel effectif U_eff(x,y) dans le référentiel tournant Soleil-Terre. Les cinq points de Lagrange apparaissent comme des points critiques de ce paysage gravitationnel : L₁, L₂, L₃ sont des cols de montagne (instables), L₄ et L₅ sont des sommets (stables grâce à la force de Coriolis).</p>
+  <canvas id="lagrange-canvas" class="reveal"></canvas>
+</div>
+
+<div class="cosmic-divider"></div>
+
+<!-- ══════════════════════════════════ APPLICATIONS ══════════════════════════════════ -->
+<div class="section-wrap">
+  <div class="section-tag reveal">Section VI — Résonances</div>
+  <h2 class="title reveal">Du Cosmos à la <em>Civilisation</em></h2>
+  <p class="lead reveal">Le problème des trois corps n'est pas qu'une curiosité mathématique. Ses ramifications irriguent les sciences modernes comme un fleuve souterrain — parfois caché, toujours puissant.</p>
+
+  <div class="apps-grid">
+    <div class="app-card reveal">
+      <span class="app-icon">🛸</span>
+      <div class="app-title">Navigation Interplanétaire</div>
+      <div class="app-desc">La NASA exploite les « tubes de transport » — tunnels gravitationnels dans l'espace des phases — issus de la dynamique des trois corps. La sonde Genesis a voyagé de L₁ à L₂ puis à la Terre en utilisant ces autoroutes gravitationnelles, économisant des quantités considérables de carburant.</div>
+    </div>
+    <div class="app-card reveal">
+      <span class="app-icon">🌍</span>
+      <div class="app-title">Stabilité du Système Solaire</div>
+      <div class="app-desc">Laskar et Gastineau (2009) ont réalisé 2 501 simulations numériques du système solaire. Dans 1% des cas, Mercure est éjecté ou percute le Soleil dans 5 milliards d'années. Dans certains scénarios chaotiques, une collision Terre-Mars ou Terre-Vénus est possible.</div>
+    </div>
+    <div class="app-card reveal">
+      <span class="app-icon">⭐</span>
+      <div class="app-title">Systèmes Stellaires Binaires</div>
+      <div class="app-desc">La moitié des étoiles dans la Voie Lactée font partie de systèmes binaires. Un troisième corps peut orbiter en configuration hiérarchique stable (orbite large autour du binaire), ou déclencher le mécanisme de Kozai-Lidov : des oscillations chaotiques d'excentricité qui expliquent la formation des trous noirs binaires détectés par LIGO.</div>
+    </div>
+    <div class="app-card reveal">
+      <span class="app-icon">🌙</span>
+      <div class="app-title">Astéroïdes Troyens</div>
+      <div class="app-desc">Plus de 10 000 astéroïdes Troyens partagent l'orbite de Jupiter aux points L₄ et L₅. La mission Lucy de la NASA (lancée 2021) en visitera plusieurs jusqu'en 2033. Ces fossiles de la formation du système solaire ont survécu 4.5 milliards d'années grâce à la stabilité de Lagrange.</div>
+    </div>
+    <div class="app-card reveal">
+      <span class="app-icon">🌊</span>
+      <div class="app-title">Résonances de Marées</div>
+      <div class="app-desc">Le système Soleil-Terre-Lune est un problème à trois corps. Les marées océaniques résultent de la compétition entre l'attraction solaire et lunaire. La résonance de marée a ralenti la rotation terrestre (journée de 22h il y a 600 Ma) et éloigné progressivement la Lune à raison de ~3.8 cm/an.</div>
+    </div>
+    <div class="app-card reveal">
+      <span class="app-icon">🕳️</span>
+      <div class="app-title">Physique des Trous Noirs</div>
+      <div class="app-desc">LIGO-Virgo a détecté des fusions de trous noirs binaires. Ces systèmes se forment souvent par interaction à trois corps : un troisième astre perturbe une binaire stellaire, via le mécanisme de Kozai-Lidov, forçant une fusion rapide. Le problème à trois corps gouverne même les ondes gravitationnelles.</div>
+    </div>
+  </div>
+</div>
+
+<div class="cosmic-divider"></div>
+
+<!-- ══════════════════════════════════ LITTÉRATURE ══════════════════════════════════ -->
+<div class="section-wrap" id="litterature">
+  <div class="section-tag reveal">Section VII — L'Art du Cosmos</div>
+  <h2 class="title reveal">Quand la <em>Science</em> devient Épopée</h2>
+
+  <div class="literary-grid reveal">
+    <div>
+      <p class="lead" style="font-style:normal;font-size:1.15rem;">En 2006, le romancier chinois Liu Cixin publie <em>Le Problème à Trois Corps</em> (三体, Sāntǐ), premier volet de la trilogie <em>Souvenir de la Terre</em>. Ce roman transforme une abstraction mathématique en civilisation extraterrestre — les Trisolariens — condamnés à vivre sur un monde dont les trois soleils rendent le destin imprévisible.</p>
+
+      <p class="body-text">Dans l'univers de Liu Cixin, la planète Trisolaris orbite autour de trois soleils en configuration chaotique. Les Trisolariens connaissent des « Ères de Chaos » — périodes d'hiver ou de surchauffe imprévisibles — et des « Ères Stables » brèves. Cette instabilité a forgé une civilisation capable de déshydrater et ressusciter ses membres pour survivre aux catastrophes cosmiques.</p>
+
+      <p class="body-text">La beauté de l'œuvre est de transformer une impossibilité mathématique en métaphore existentielle : les Trisolariens cherchent un monde dont les lois physiques sont <em>prévisibles</em>. Ils visent la Terre. Le roman explore comment une civilisation façonnée par le chaos pense et agit — une anthropologie spéculative née de l'équation de Lagrange.</p>
+
+      <div class="quote" style="border-color:var(--gold);">
+        <p>Pour les Trisolariens, la prévisibilité était le luxe suprême. Savoir que le soleil se lèverait demain, que l'hiver aurait une fin — ce n'était pas de la sagesse, c'était du paradis.</p>
+        <cite>— Paraphrase de Liu Cixin, Le Problème à Trois Corps</cite>
+      </div>
+
+      <p class="body-text">Le roman remporte le prix Hugo 2015 — une première pour la science-fiction asiatique — et est traduit en 29 langues. Il a introduit des millions de lecteurs à la théorie du chaos, aux points de Lagrange et aux équations différentielles... sans jamais les effrayer.</p>
+    </div>
+
+    <div>
+      <div class="book-visual">
+        <div style="position:relative;margin-bottom:2rem;">
+          <canvas id="book-anim" width="200" height="200" style="margin:0 auto;display:block;border-radius:50%;background:rgba(0,0,0,0.5);border:1px solid var(--border);"></canvas>
+        </div>
+        <div class="book-title-display">三体</div>
+        <div class="book-title-display" style="font-size:1.4rem;color:var(--muted);margin-bottom:0.5rem;">Le Problème à Trois Corps</div>
+        <div class="book-author">Liu Cixin · 2006 · Prix Hugo 2015</div>
+        <div style="font-family:var(--ff-mono);font-size:0.7rem;color:var(--dim);line-height:1.6;">
+          Traduit en 29 langues<br>
+          Trilogie : Le Problème à Trois Corps<br>
+          La Forêt Sombre · La Mort Immortelle<br>
+          Adaptation Netflix (2024)
+        </div>
+      </div>
+
+      <div class="math-universe" style="margin-top:1.5rem;">
+        <h4 style="font-size:1rem;">⬡ Le Jeu en Réalité Virtuelle</h4>
+        <p style="color:var(--muted);font-size:0.85rem;font-weight:300;">Dans le roman, un jeu VR simule le problème à trois corps pour recruter des scientifiques. Les joueurs observent des civilisations naître et mourir selon les positions des trois soleils — une illustration interactive de la sensibilité aux conditions initiales. Liu Cixin a compris avant tout le monde que le chaos gravitationnel est intrinsèquement <em>ludique</em>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dimension artistique -->
+  <div class="reveal" style="margin-top:3rem;">
+    <h3 class="subtitle">La Beauté Mathématique des Solutions Chorégraphiques</h3>
+    <p class="body-text">En dehors de la littérature, les solutions périodiques du problème à trois corps ont une beauté plastique saisissante. Les chorégraphies — où trois corps identiques se poursuivent sur une courbe fermée — ressemblent à des calligraphies cosmiques. La solution en « figure de huit » (Moore, 1993 ; Chenciner & Montgomery, 2000) est particulièrement célèbre : les trois corps se succèdent exactement, tournant en rond dans un ballet parfaitement réglé, l'un des rares moments d'ordre dans un problème fondamentalement chaotique.</p>
+
+    <div class="info-strip solar">
+      <strong>Esthétique mathématique :</strong> La mathématicienne et philosophe Simone Weil écrivait que « les mathématiques sont le reflet de la réalité dans la faculté de raisonnement de l'homme ». Le problème à trois corps illustre cette vérité à la perfection — ses équations sont simples, sa géométrie est infinie, et sa beauté réside précisément dans l'impossibilité de la saisir entièrement.
+    </div>
+  </div>
+</div>
+
+<div class="cosmic-divider"></div>
+
+<!-- ══════════════════════════════════ ÉPILOGUE ══════════════════════════════════ -->
+<div class="section-wrap narrow" style="padding-bottom:5rem;">
+  <div class="reveal">
+    <div class="section-tag">Épilogue</div>
+    <h2 class="title" style="font-size:clamp(2rem,5vw,4rem);">L'Insoluble comme <em>Horizon</em></h2>
+
+    <p class="lead">Il existe une philosophie du problème des trois corps. Elle nous enseigne que l'incompréhensible n'est pas un échec — c'est une frontière.</p>
+
+    <p class="body-text">Depuis Newton jusqu'à nos supercalculateurs modernes, les êtres humains ont appris à vivre avec l'insoluble. Nous ne pouvons pas résoudre exactement le problème des trois corps — mais nous avons appris à le simuler, à l'approximer, à en extraire des solutions partielles d'une beauté extraordinaire.</p>
+
+    <p class="body-text">Nous avons placé un télescope à un point que Lagrange avait calculé 250 ans avant notre naissance. Nous avons découvert que notre propre système solaire est, à très long terme, chaotique. Nous avons trouvé dans cette impossibilité les fondements de la théorie moderne du chaos — qui irrigue la météorologie, l'économie, la biologie et la physique des particules.</p>
+
+    <p class="body-text">Et peut-être que la leçon la plus profonde est celle-ci : l'univers n'est pas une machine. Il est une conversation entre l'ordre et le chaos, entre la prévisibilité et la surprise, entre la beauté de l'équation et la complexité indomptable du réel.</p>
+
+    <div class="quote" style="margin-top:3rem;border-color:var(--nebula);">
+      <p>La vérité est que dans l'univers, la coexistence de trois corps n'est jamais simple. Mais elle est toujours magnifique.</p>
+      <cite>— Synthèse</cite>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════ FOOTER ══════════════════════════════════ -->
+<footer>
+  <div class="footer-title">∞</div>
+  <p class="footer-sub">Le Problème des Trois Corps — Science · Histoire · Mathématiques · Cosmos</p>
+  <div class="footer-refs">
+    <span>Newton, Principia Mathematica (1687)</span>
+    <span>Lagrange, Mécanique Analytique (1788)</span>
+    <span>Poincaré, Méthodes Nouvelles (1892)</span>
+    <span>Kolmogorov-Arnold-Moser (1954-1963)</span>
+    <span>Laskar & Gastineau, Science (2009)</span>
+    <span>Liu Cixin, 三体 (2006)</span>
+    <span>NASA JWST Science (2021-)</span>
+    <span>Šuvakov & Dmitrašinović, PRL (2013)</span>
+  </div>
+</footer>
+
+<!-- ══════════════════════════════════ JAVASCRIPT ══════════════════════════════════ -->
+<script>
+// ════════════════════════════════════════
+// STAR FIELD
+// ════════════════════════════════════════
+(function(){
+  const c = document.getElementById('starfield');
+  const ctx = c.getContext('2d');
+  let W, H, stars = [];
+
+  function resize(){
+    W = c.width = window.innerWidth;
+    H = c.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', () => { resize(); makeStars(); });
+
+  function makeStars(){
+    stars = [];
+    const N = Math.floor((W*H)/3000);
+    for(let i=0;i<N;i++){
+      const r = Math.random();
+      stars.push({
+        x: Math.random()*W,
+        y: Math.random()*H,
+        size: r < 0.8 ? 0.5 : r < 0.95 ? 1 : 1.8,
+        bright: 0.2 + Math.random()*0.8,
+        speed: 0.0002 + Math.random()*0.001,
+        phase: Math.random()*Math.PI*2,
+        color: Math.random() < 0.1 ? '#ffddaa' : Math.random() < 0.15 ? '#aaddff' : '#ffffff'
+      });
+    }
+  }
+  makeStars();
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    const t = Date.now()*0.001;
+    stars.forEach(s => {
+      const a = s.bright * (0.5 + 0.5*Math.sin(t*s.speed*600 + s.phase));
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.size, 0, Math.PI*2);
+      ctx.fillStyle = s.color.replace(')', `,${a})`).replace('rgb', 'rgba').replace('#','rgba(').replace(')','');
+      // simple approach
+      ctx.globalAlpha = a;
+      ctx.fillStyle = s.color;
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ════════════════════════════════════════
+// HERO CANVAS — THREE ORBITING BODIES
+// ════════════════════════════════════════
+(function(){
+  const c = document.getElementById('hero-canvas');
+  const ctx = c.getContext('2d');
+  let W, H;
+
+  function resize(){
+    W = c.width = c.parentElement.offsetWidth;
+    H = c.height = c.parentElement.offsetHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Figure-8 solution (approximate)
+  const T = 6.32591398; // Period
+  function figure8(t, idx) {
+    // Chenciner-Montgomery figure-8 choreography
+    const a = 0.347111, b = 0.532728;
+    const offsets = [0, T/3, 2*T/3];
+    const s = t + offsets[idx];
+    // Approximate parametrization
+    const x = -a*Math.cos(s) - 2*a*Math.cos(2*s) + b*Math.sin(s) - b*Math.sin(2*s);
+    const y = -a*Math.sin(s) - 2*a*Math.sin(2*s) - b*Math.cos(s) + b*Math.cos(2*s);
+    return { x: x*80, y: y*80 };
+  }
+
+  const colors = ['#00c8ff', '#ff9500', '#00ffaa'];
+  const trails = [[], [], []];
+  const TRAIL_LEN = 150;
+  let t = 0;
+
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    t += 0.008;
+
+    const cx = W/2, cy = H/2;
+    const scale = Math.min(W,H) / 700;
+
+    for(let i=0;i<3;i++){
+      const pos = figure8(t, i);
+      const px = cx + pos.x * scale;
+      const py = cy + pos.y * scale;
+      trails[i].push({x:px, y:py});
+      if(trails[i].length > TRAIL_LEN) trails[i].shift();
+    }
+
+    // Draw trails
+    for(let i=0;i<3;i++){
+      const trail = trails[i];
+      for(let j=1;j<trail.length;j++){
+        const a = (j/trail.length)*0.4;
+        ctx.beginPath();
+        ctx.moveTo(trail[j-1].x, trail[j-1].y);
+        ctx.lineTo(trail[j].x, trail[j].y);
+        ctx.strokeStyle = colors[i];
+        ctx.globalAlpha = a;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // Draw bodies
+    for(let i=0;i<3;i++){
+      const pos = figure8(t, i);
+      const px = cx + pos.x * scale;
+      const py = cy + pos.y * scale;
+      const grad = ctx.createRadialGradient(px, py, 0, px, py, 12*scale);
+      grad.addColorStop(0, colors[i]);
+      grad.addColorStop(0.4, colors[i]+'88');
+      grad.addColorStop(1, 'transparent');
+      ctx.beginPath();
+      ctx.arc(px, py, 12*scale, 0, Math.PI*2);
+      ctx.fillStyle = grad;
+      ctx.fill();
+
+      // Core
+      ctx.beginPath();
+      ctx.arc(px, py, 4*scale, 0, Math.PI*2);
+      ctx.fillStyle = colors[i];
+      ctx.fill();
+    }
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ════════════════════════════════════════
+// SCROLL REVEAL
+// ════════════════════════════════════════
+const revealObs = new IntersectionObserver((entries) => {
+  entries.forEach((e, idx) => {
+    if(e.isIntersecting){
+      setTimeout(() => e.target.classList.add('visible'), idx * 60);
+    }
+  });
+}, { threshold: 0.08 });
+document.querySelectorAll('.reveal, .tl-item').forEach(el => revealObs.observe(el));
+
+// ════════════════════════════════════════
+// CHAOS CANVAS — Lyapunov divergence
+// ════════════════════════════════════════
+(function(){
+  const c = document.getElementById('chaos-canvas');
+  const ctx = c.getContext('2d');
+  const dpr = window.devicePixelRatio||1;
+  c.width = c.offsetWidth * dpr;
+  c.height = 300 * dpr;
+  ctx.scale(dpr, dpr);
+  const W = c.offsetWidth, H = 300;
+
+  // Pendulum-like chaotic map
+  function step(x, y, eps=0){
+    const dt = 0.02;
+    const dx = y * dt;
+    const dy = (-Math.sin(x + eps) - 0.1*y) * dt;
+    return [x + dx, y + dy];
+  }
+
+  let states1 = [[0.1, 0.5]], states2 = [[0.1001, 0.5]];
+  const maxPoints = 600;
+  let t = 0;
+
+  function evolve(){
+    for(let i=0;i<5;i++){
+      const [x1,y1] = states1[states1.length-1];
+      const [x2,y2] = states2[states2.length-1];
+      states1.push(step(x1, y1));
+      states2.push(step(x2, y2));
+      t++;
+    }
+    if(states1.length > maxPoints){ states1.shift(); states2.shift(); }
+  }
+
+  function draw(){
+    ctx.fillStyle = 'rgba(2,3,8,0.15)';
+    ctx.fillRect(0,0,W,H);
+
+    evolve();
+
+    // Draw trajectory 1
+    ctx.beginPath();
+    states1.forEach((s,i) => {
+      const x = (s[0] % (Math.PI*2) + Math.PI*2) % (Math.PI*2);
+      const px = (x/(Math.PI*2))*W;
+      const py = H/2 + s[1]*30;
+      const a = i/states1.length;
+      ctx.strokeStyle = `rgba(0,200,255,${a*0.8})`;
+      if(i===0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.lineWidth = 1.5; ctx.stroke();
+
+    // Draw trajectory 2
+    ctx.beginPath();
+    states2.forEach((s,i) => {
+      const x = (s[0] % (Math.PI*2) + Math.PI*2) % (Math.PI*2);
+      const px = (x/(Math.PI*2))*W;
+      const py = H/2 + s[1]*30;
+      const a = i/states2.length;
+      ctx.strokeStyle = `rgba(255,100,60,${a*0.8})`;
+      if(i===0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    });
+    ctx.lineWidth = 1.5; ctx.stroke();
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ════════════════════════════════════════
+// BOOK ANIMATION
+// ════════════════════════════════════════
+(function(){
+  const c = document.getElementById('book-anim');
+  if(!c) return;
+  const ctx = c.getContext('2d');
+  const W = 200, H = 200;
+  let t = 0;
+
+  const cols = ['#00c8ff','#ff9500','#00ffaa'];
+  const trails = [[],[],[]];
+  const TLEN = 80;
+
+  function fig8(time, idx){
+    const offsets = [0, Math.PI*2/3, Math.PI*4/3];
+    const s = time + offsets[idx];
+    const x = Math.sin(s)*60;
+    const y = Math.sin(s*2)*30;
+    return {x,y};
+  }
+
+  function draw(){
+    ctx.fillStyle = 'rgba(2,3,8,0.2)';
+    ctx.fillRect(0,0,W,H);
+    t += 0.025;
+    const cx=100, cy=100;
+
+    for(let i=0;i<3;i++){
+      const p = fig8(t, i);
+      trails[i].push({x:cx+p.x, y:cy+p.y});
+      if(trails[i].length > TLEN) trails[i].shift();
+    }
+
+    for(let i=0;i<3;i++){
+      const tr = trails[i];
+      for(let j=1;j<tr.length;j++){
+        ctx.beginPath();
+        ctx.moveTo(tr[j-1].x, tr[j-1].y);
+        ctx.lineTo(tr[j].x, tr[j].y);
+        ctx.strokeStyle = cols[i];
+        ctx.globalAlpha = (j/tr.length)*0.6;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      const last = tr[tr.length-1];
+      if(last){
+        ctx.beginPath();
+        ctx.arc(last.x, last.y, 4, 0, Math.PI*2);
+        ctx.fillStyle = cols[i];
+        ctx.fill();
+      }
+    }
+
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// ════════════════════════════════════════
+// THREE-BODY SIMULATION — RK4
+// ════════════════════════════════════════
+(function(){
+  const canvas = document.getElementById('sim-canvas');
+  const ctx = canvas.getContext('2d');
+  let W, H;
+
+  function resize(){
+    const dpr = window.devicePixelRatio||1;
+    W = canvas.offsetWidth;
+    H = 520;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    canvas.style.height = H + 'px';
+    ctx.scale(dpr, dpr);
+  }
+  resize();
+  window.addEventListener('resize', () => { resize(); resetSim(); });
+
+  const G = 1.0;
+  let bodies, trails, simTime, running, trailLen, speedMult;
+  const bodyColors = ['#00c8ff', '#ff9500', '#00ffaa'];
+  const bodyGlow = ['rgba(0,200,255,', 'rgba(255,149,0,', 'rgba(0,255,170,'];
+
+  const SCENARIOS = {
+    figure8: {
+      bodies: [
+        {m:1, x:0.97000436, y:-0.24308753, vx:0.93240737/2, vy:0.86473146/2},
+        {m:1, x:-0.97000436, y:0.24308753, vx:0.93240737/2, vy:0.86473146/2},
+        {m:1, x:0, y:0, vx:-0.93240737, vy:-0.86473146}
+      ], scale:160, label:'Chorégraphie en Figure-8 (Chenciner & Montgomery, 2000)'
+    },
+    lagrange: {
+      bodies: [
+        {m:4, x:0, y:0, vx:0, vy:0},
+        {m:1, x:1.5, y:0, vx:0, vy:1.7},
+        {m:1, x:0.75, y:1.299, vx:-1.47, vy:0.85}
+      ], scale:100, label:'Configuration Triangle Équilatéral de Lagrange'
+    },
+    chaos: {
+      bodies: [
+        {m:3, x:-1, y:0, vx:0, vy:-0.5},
+        {m:1, x:0.7, y:0.5, vx:0.4, vy:1.2},
+        {m:2, x:0.5, y:-0.7, vx:-0.3, vy:-0.8}
+      ], scale:120, label:'Configuration Chaotique — Sensibilité aux Conditions Initiales'
+    },
+    slingshot: {
+      bodies: [
+        {m:10, x:0, y:0, vx:0, vy:0},
+        {m:5, x:2, y:0, vx:0, vy:1.5},
+        {m:0.01, x:-2, y:1, vx:1.5, vy:0}
+      ], scale:80, label:'Effet de Fronde Gravitationnelle (Slingshot)'
+    },
+    binary: {
+      bodies: [
+        {m:5, x:-0.5, y:0, vx:0, vy:-1.0},
+        {m:5, x:0.5, y:0, vx:0, vy:1.0},
+        {m:0.1, x:3, y:0, vx:0, vy:1.2}
+      ], scale:90, label:'Étoile Binaire avec Corps Visiteur'
+    }
+  };
+
+  let currentScenario = 'figure8';
+  let simLabel = '';
+
+  function resetSim(){
+    const sc = SCENARIOS[currentScenario];
+    bodies = sc.bodies.map(b => ({...b}));
+    trails = bodies.map(() => []);
+    simTime = 0;
+    simLabel = sc.label;
+    running = true;
+  }
+  trailLen = 200;
+  speedMult = 1;
+
+  function acc(bodies){
+    return bodies.map((b, i) => {
+      let ax=0, ay=0;
+      bodies.forEach((other, j) => {
+        if(i===j) return;
+        const dx = other.x - b.x;
+        const dy = other.y - b.y;
+        const dist2 = dx*dx + dy*dy;
+        const dist = Math.sqrt(dist2);
+        const soft = 0.02;
+        const f = G * other.m / (dist2 + soft*soft);
+        ax += f * dx / dist;
+        ay += f * dy / dist;
+      });
+      return {ax, ay};
+    });
+  }
+
+  function rk4Step(bodies, dt){
+    const state = bodies.map(b => ({x:b.x, y:b.y, vx:b.vx, vy:b.vy}));
+
+    function deriv(s){
+      const a = acc(s);
+      return s.map((b,i) => ({dx:b.vx, dy:b.vy, dvx:a[i].ax, dvy:a[i].ay}));
+    }
+
+    const k1 = deriv(state);
+    const s2 = state.map((b,i) => ({...b, x:b.x+k1[i].dx*dt/2, y:b.y+k1[i].dy*dt/2, vx:b.vx+k1[i].dvx*dt/2, vy:b.vy+k1[i].dvy*dt/2, m:bodies[i].m}));
+    const k2 = deriv(s2);
+    const s3 = state.map((b,i) => ({...b, x:b.x+k2[i].dx*dt/2, y:b.y+k2[i].dy*dt/2, vx:b.vx+k2[i].dvx*dt/2, vy:b.vy+k2[i].dvy*dt/2, m:bodies[i].m}));
+    const k3 = deriv(s3);
+    const s4 = state.map((b,i) => ({...b, x:b.x+k3[i].dx*dt, y:b.y+k3[i].dy*dt, vx:b.vx+k3[i].dvx*dt, vy:b.vy+k3[i].dvy*dt, m:bodies[i].m}));
+    const k4 = deriv(s4);
+
+    return state.map((b,i) => ({
+      ...bodies[i],
+      x: b.x + dt/6*(k1[i].dx+2*k2[i].dx+2*k3[i].dx+k4[i].dx),
+      y: b.y + dt/6*(k1[i].dy+2*k2[i].dy+2*k3[i].dy+k4[i].dy),
+      vx: b.vx + dt/6*(k1[i].dvx+2*k2[i].dvx+2*k3[i].dvx+k4[i].dvx),
+      vy: b.vy + dt/6*(k1[i].dvy+2*k2[i].dvy+2*k3[i].dvy+k4[i].dvy),
+    }));
+  }
+
+  function energy(){
+    let E = 0;
+    bodies.forEach(b => E += 0.5*b.m*(b.vx*b.vx+b.vy*b.vy));
+    for(let i=0;i<bodies.length;i++)
+      for(let j=i+1;j<bodies.length;j++){
+        const dx=bodies[i].x-bodies[j].x, dy=bodies[i].y-bodies[j].y;
+        E -= G*bodies[i].m*bodies[j].m/Math.sqrt(dx*dx+dy*dy+0.001);
+      }
+    return E;
+  }
+
+  function draw(){
+    ctx.fillStyle = 'rgba(2,3,8,0.25)';
+    ctx.fillRect(0,0,W,H);
+
+    if(running){
+      const sc = SCENARIOS[currentScenario];
+      const dt = 0.005 * speedMult;
+      for(let i=0;i<Math.ceil(speedMult);i++){
+        bodies = rk4Step(bodies, dt);
+        simTime += dt;
+        const cx=W/2, cy=H/2;
+        bodies.forEach((b,idx) => {
+          trails[idx].push({x:cx + b.x*sc.scale, y:cy + b.y*sc.scale});
+          if(trails[idx].length > trailLen) trails[idx].shift();
+        });
+      }
+    }
+
+    const sc = SCENARIOS[currentScenario];
+    const cx=W/2, cy=H/2;
+
+    // Draw trails
+    bodies.forEach((b,idx) => {
+      const trail = trails[idx];
+      for(let j=1;j<trail.length;j++){
+        const a = (j/trail.length)*0.7;
+        ctx.beginPath();
+        ctx.moveTo(trail[j-1].x, trail[j-1].y);
+        ctx.lineTo(trail[j].x, trail[j].y);
+        ctx.strokeStyle = bodyColors[idx];
+        ctx.globalAlpha = a;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    });
+    ctx.globalAlpha = 1;
+
+    // Draw bodies
+    bodies.forEach((b,idx) => {
+      const px = cx + b.x*sc.scale;
+      const py = cy + b.y*sc.scale;
+      const r = 4 + Math.log(b.m+1)*3;
+
+      // Glow
+      const grad = ctx.createRadialGradient(px,py,0,px,py,r*4);
+      grad.addColorStop(0, bodyColors[idx]+'cc');
+      grad.addColorStop(0.3, bodyColors[idx]+'44');
+      grad.addColorStop(1, 'transparent');
+      ctx.beginPath(); ctx.arc(px,py,r*4,0,Math.PI*2);
+      ctx.fillStyle = grad; ctx.fill();
+
+      // Core
+      ctx.beginPath(); ctx.arc(px,py,r,0,Math.PI*2);
+      ctx.fillStyle = bodyColors[idx]; ctx.fill();
+
+      // Mass label
+      ctx.fillStyle = 'rgba(200,230,255,0.6)';
+      ctx.font = `${Math.min(11, 7+b.m)}px IBM Plex Mono`;
+      ctx.textAlign = 'center';
+      ctx.fillText(`m=${b.m}`, px, py-r-5);
+    });
+
+    // Label
+    ctx.fillStyle = 'rgba(0,200,255,0.4)';
+    ctx.font = '11px IBM Plex Mono';
+    ctx.textAlign = 'left';
+    ctx.fillText(simLabel, 12, H-12);
+
+    // Energy & time
+    document.getElementById('energy-display').textContent = energy().toFixed(4);
+    document.getElementById('time-display').textContent = simTime.toFixed(2);
+
+    requestAnimationFrame(draw);
+  }
+
+  document.getElementById('btn-play').addEventListener('click', function(){
+    running = !running;
+    this.textContent = running ? '⏸ Pause' : '▶ Jouer';
+    this.classList.toggle('active', running);
+  });
+  document.getElementById('btn-reset-sim').addEventListener('click', resetSim);
+  document.getElementById('speed-ctrl').addEventListener('input', function(){
+    speedMult = +this.value;
+    document.getElementById('speed-val').textContent = speedMult.toFixed(1);
+  });
+  document.getElementById('trail-ctrl').addEventListener('input', function(){
+    trailLen = +this.value;
+    document.getElementById('trail-val').textContent = trailLen;
+  });
+  document.getElementById('scenario-select').addEventListener('change', function(){
+    currentScenario = this.value;
+    resetSim();
+  });
+
+  resetSim();
+  draw();
+})();
+
+// ════════════════════════════════════════
+// LAGRANGE POTENTIAL MAP
+// ════════════════════════════════════════
+(function(){
+  const c = document.getElementById('lagrange-canvas');
+  const ctx = c.getContext('2d');
+  const dpr = window.devicePixelRatio||1;
+  const W = c.offsetWidth || 800;
+  const H = 500;
+  c.width = W * dpr;
+  c.height = H * dpr;
+  ctx.scale(dpr, dpr);
+
+  // System parameters
+  const mu = 0.012; // Earth/(Sun+Earth) mass ratio (scaled for visibility)
+  const m1 = 1 - mu; // Sun (at x1)
+  const m2 = mu;     // Earth (at x2)
+  const x1 = -mu;    // Sun position
+  const x2 = 1 - mu; // Earth position
+
+  function Ueff(x, y){
+    const r1 = Math.sqrt((x-x1)*(x-x1) + y*y);
+    const r2 = Math.sqrt((x-x2)*(x-x2) + y*y);
+    if(r1 < 0.05 || r2 < 0.02) return -30;
+    return -(m1/r1 + m2/r2 + 0.5*(x*x + y*y));
+  }
+
+  // Compute potential grid
+  const grid = 200;
+  const xmin=-1.8, xmax=1.8, ymin=-1.5, ymax=1.5;
+  const vals = [];
+  let vmin=Infinity, vmax=-Infinity;
+
+  for(let j=0;j<grid;j++){
+    for(let i=0;i<grid;i++){
+      const x = xmin + (xmax-xmin)*i/(grid-1);
+      const y = ymin + (ymax-ymin)*j/(grid-1);
+      const v = Math.max(-20, Math.min(0, Ueff(x, y)));
+      vals.push(v);
+      if(v>vmax) vmax=v;
+      if(v<vmin) vmin=v;
+    }
+  }
+
+  function toScreen(x, y){
+    return {
+      px: (x - xmin)/(xmax - xmin)*W,
+      py: H - (y - ymin)/(ymax - ymin)*H
+    };
+  }
+
+  // Draw heatmap
+  const imgData = ctx.createImageData(W*dpr, H*dpr);
+
+  // Simple nearest-neighbor sampling
+  for(let py=0;py<H;py++){
+    for(let px=0;px<W;px++){
+      const x = xmin + (xmax-xmin)*px/W;
+      const y = ymin + (ymax-ymin)*(H-py)/H;
+      const v = Math.max(-15, Math.min(0, Ueff(x,y)));
+      const t = (v - (-15))/(0 - (-15));
+
+      // Color mapping: dark blue → cyan → gold → white
+      let r,g,b;
+      if(t < 0.3){
+        const s = t/0.3;
+        r = Math.floor(10 + s*0);
+        g = Math.floor(20 + s*150);
+        b = Math.floor(60 + s*150);
+      } else if(t < 0.6){
+        const s = (t-0.3)/0.3;
+        r = Math.floor(s*200);
+        g = Math.floor(170 + s*60);
+        b = Math.floor(210 - s*180);
+      } else {
+        const s = (t-0.6)/0.4;
+        r = Math.floor(200 + s*55);
+        g = Math.floor(230 - s*130);
+        b = Math.floor(30 - s*20);
+      }
+
+      for(let sy=0;sy<dpr;sy++){
+        for(let sx=0;sx<dpr;sx++){
+          const idx = ((py*dpr+sy)*W*dpr + (px*dpr+sx))*4;
+          imgData.data[idx] = r;
+          imgData.data[idx+1] = g;
+          imgData.data[idx+2] = b;
+          imgData.data[idx+3] = 200;
+        }
+      }
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+
+  // Lagrange points positions (approximate)
+  const lagrangePoints = [
+    { name:'L₁', x:0.8369, y:0, color:'#ff4466' },
+    { name:'L₂', x:1.1556, y:0, color:'#00c8ff' },
+    { name:'L₃', x:-1.005, y:0, color:'#ff9500' },
+    { name:'L₄', x:0.5-mu, y:0.866, color:'#00ffaa' },
+    { name:'L₅', x:0.5-mu, y:-0.866, color:'#ffc944' },
+  ];
+
+  // Draw bodies
+  const sunPos = toScreen(x1, 0);
+  ctx.beginPath(); ctx.arc(sunPos.px, sunPos.py, 15, 0, Math.PI*2);
+  const sunGrad = ctx.createRadialGradient(sunPos.px, sunPos.py, 0, sunPos.px, sunPos.py, 15);
+  sunGrad.addColorStop(0, '#fff7aa');
+  sunGrad.addColorStop(0.5, '#ffaa00');
+  sunGrad.addColorStop(1, 'rgba(255,100,0,0)');
+  ctx.fillStyle = sunGrad; ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.font = 'bold 11px IBM Plex Mono';
+  ctx.textAlign = 'center';
+  ctx.fillText('☀ Soleil', sunPos.px, sunPos.py - 20);
+
+  const earthPos = toScreen(x2, 0);
+  ctx.beginPath(); ctx.arc(earthPos.px, earthPos.py, 6, 0, Math.PI*2);
+  ctx.fillStyle = '#4488ff'; ctx.fill();
+  ctx.strokeStyle='#88aaff'; ctx.lineWidth=1; ctx.stroke();
+  ctx.fillStyle = '#88aaff'; ctx.font = '10px IBM Plex Mono';
+  ctx.fillText('Terre', earthPos.px, earthPos.py - 14);
+
+  // Draw Earth orbit
+  const orbitR = (x2 - x1) * W / (xmax - xmin);
+  const cx = toScreen(0, 0).px;
+  ctx.beginPath();
+  ctx.arc(cx, H/2, orbitR*0.988, 0, Math.PI*2);
+  ctx.strokeStyle = 'rgba(100,150,255,0.15)';
+  ctx.lineWidth = 1; ctx.setLineDash([4,8]); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Draw Lagrange points
+  lagrangePoints.forEach(lp => {
+    const {px, py} = toScreen(lp.x, lp.y);
+
+    // Glow circle
+    const g = ctx.createRadialGradient(px, py, 0, px, py, 25);
+    g.addColorStop(0, lp.color+'88');
+    g.addColorStop(1, 'transparent');
+    ctx.beginPath(); ctx.arc(px, py, 25, 0, Math.PI*2);
+    ctx.fillStyle = g; ctx.fill();
+
+    // Point
+    ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI*2);
+    ctx.fillStyle = lp.color;
+    ctx.shadowColor = lp.color; ctx.shadowBlur = 15;
+    ctx.fill(); ctx.shadowBlur = 0;
+
+    // Cross marker
+    ctx.strokeStyle = lp.color + 'aa';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(px-12, py); ctx.lineTo(px+12, py); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px, py-12); ctx.lineTo(px, py+12); ctx.stroke();
+
+    // Label
+    let lx = px+15, ly = py;
+    if(lp.name==='L₃') { lx = px-15; ctx.textAlign='right'; }
+    else if(lp.name==='L₄') { ly = py-15; ctx.textAlign='center'; lx=px; }
+    else if(lp.name==='L₅') { ly = py+20; ctx.textAlign='center'; lx=px; }
+    else ctx.textAlign='left';
+
+    ctx.fillStyle = lp.color;
+    ctx.font = 'bold 12px IBM Plex Mono';
+    ctx.fillText(lp.name, lx, ly);
+    ctx.textAlign='left';
+  });
+
+  // JWST annotation
+  const l2 = lagrangePoints[1];
+  const {px:jwx, py:jwy} = toScreen(l2.x, l2.y);
+  ctx.fillStyle = 'rgba(0,200,255,0.9)';
+  ctx.font = '10px IBM Plex Mono';
+  ctx.fillText('← JWST ici', jwx+20, jwy+15);
+
+  // Legend
+  ctx.fillStyle = 'rgba(0,0,0,0.6)';
+  ctx.fillRect(10, H-70, 240, 55);
+  ctx.strokeStyle = 'rgba(0,200,255,0.2)';
+  ctx.lineWidth=1; ctx.strokeRect(10, H-70, 240, 55);
+  ctx.fillStyle='rgba(200,220,255,0.7)'; ctx.font='10px IBM Plex Mono';
+  ctx.fillText('Couleurs = intensité du potentiel effectif', 18, H-52);
+  ctx.fillText('Sombre = puits profond  |  Clair = crête', 18, H-37);
+  ctx.fillText('μ = M_Terre/(M_Soleil+M_Terre) ≈ 3×10⁻⁶', 18, H-22);
+
+})();
+</script>
+</body>
+</html>
